@@ -1,0 +1,244 @@
+{
+  "name": "Shop orders to sheet and email",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Clothing shop order",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Product",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Size",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Color",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Phone",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Address",
+              "fieldType": "textarea",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "30aacbd5-4d97-4ac6-b369-c25c7b10185e",
+      "name": "Order form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        320,
+        -112
+      ],
+      "webhookId": "c5672499-8b3a-412d-bb36-3d09d9cfcb8d"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1VNkkLbgaYAwl0m16akMO7IL_Yg5-6JAG8pBKTnae1Jw",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "Feuille 1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Full name",
+              "displayName": "Full name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Product",
+              "displayName": "Product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Size",
+              "displayName": "Size",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Color",
+              "displayName": "Color",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Phone",
+              "displayName": "Phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "submittedAt",
+              "displayName": "submittedAt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "formMode",
+              "displayName": "formMode",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "0c4535d6-01ab-4ab0-8608-204eb222fdea",
+      "name": "Add row to sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        560,
+        -112
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "xvyJucrK1Fv450bH",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Order form').item.json['Email'] }}",
+        "subject": "Your order is confirmed",
+        "message": "=Hi {{ $('Order form').item.json['Full name'] }},\n\nThanks for your order.\n\nProduct: {{ $('Order form').item.json['Product'] }}\nSize: {{ $('Order form').item.json['Size'] }}\nColor: {{ $('Order form').item.json['Color'] }}\nAddress: {{ $('Order form').item.json['Address'] }}\n\nWe will contact you on {{ $('Order form').item.json['Phone'] }} if we need anything else.\n\nThank you!",
+        "options": {}
+      },
+      "id": "755a6f4d-a1ba-46d4-a73c-79ce3b0104f2",
+      "name": "Send confirmation email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        800,
+        -112
+      ],
+      "webhookId": "8875037f-f6b0-4680-84b5-68084b519096",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "hyfoZcdcpm8BUz32",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Order form": {
+      "main": [
+        [
+          {
+            "node": "Add row to sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Add row to sheet": {
+      "main": [
+        [
+          {
+            "node": "Send confirmation email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "eabe5672-ae03-4197-993a-c268489f94bd",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "68a1999a5044af92036641da7994f0da97c9072b08a80b2f01dff171b69ded67"
+  },
+  "nodeGroups": [],
+  "id": "BMcgUcivxdr3ng5S",
+  "tags": []
+}
